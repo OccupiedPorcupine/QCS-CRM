@@ -7,7 +7,7 @@ title: QCS Team CRM — Build Plan
 type: plan
 ---
 > [!note] Scope
-> Build plan for the **team CRM only** — the public, multi-user tool. The private president-only tool is out of scope here. Companion docs: [[SPEC]] (full internal spec), [[TEAM-SPEC]] (team-facing), [[CONTEXT]] (glossary), and ADRs [[0001-shared-and-personal-layers]], [[0002-two-databases]], [[0003-availability-model]].
+> Build plan for the **QCS Team CRM** — the public, multi-user tool. Companion docs: [[TEAM-SPEC]] (team-facing spec), [[CONTEXT]] (glossary), [[project]] (coding conventions), and ADR [[0003-availability-model]].
 
 This plan turns the spec into an ordered build. Each phase ends with something that runs and is worth committing. The ordering honours the original priority: ship something usable fast, on a solid data model, before adding AI.
 

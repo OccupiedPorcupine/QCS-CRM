@@ -7,7 +7,7 @@ title: ADR 0003 — Availability via semester skeleton + pattern templates
 type: adr
 ---
 > [!info] Status: Accepted
-> Part of the [[SPEC|QCS CRM plan]]. See the [[CONTEXT|glossary]].
+> Part of the [[BUILD-PLAN|QCS CRM build plan]]. See the [[CONTEXT|glossary]].
 
 ## Context
 The Team CRM's highest-value job is letting the team find meeting times without back-and-forth messaging — i.e. knowing when people are NOT available. The obvious implementation is real recurring calendar events (each class entered as a weekly recurring event). That is accurate to real dates but tedious to enter (15+ classes per person) and silently rots when timetables change mid-semester — a stale availability calendar is worse than none, because it schedules meetings into clashes.

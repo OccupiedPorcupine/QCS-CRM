@@ -7,7 +7,7 @@ type: glossary
 ---
 A shared language for the QCS partnership CRM. This file is a glossary only — no implementation details, no specs. When a term here conflicts with how someone is speaking, the glossary wins until we deliberately change it.
 
-Part of the [[SPEC|QCS CRM plan]]. See also [[0001-shared-and-personal-layers]], [[0002-two-databases]], [[0003-availability-model]].
+Part of the [[BUILD-PLAN|QCS CRM build plan]]. See also [[0003-availability-model]].
 
 ## Core terms
 
@@ -34,36 +34,18 @@ An actionable item assigned to a Member, usually tied to a partnership or event.
 **Partnership temperature** — SHARED
 The team's agreed read on how close QCS is to a partner club (e.g. hot / warm / in_talks / cold / dormant). Lives on the shared partnership row. Drives the board. Set by human judgment; AI may *propose* changes but never auto-writes it.
 
-**Contact temperature** — exists at two levels:
-- *Shared contact temperature*: the team's agreed read on a person, on the shared contact record. Confirm-only.
-- *Personal temperature-sense*: an individual member's private gut feel about a contact, on their personal layer. May be AI-auto-maintained if that member opts in.
+**Contact temperature** — SHARED
+The team's agreed read on a person, on the shared contact record. Confirm-only — AI may propose, a human confirms. Distinct from partnership temperature; do not conflate the two.
 
-These are different numbers with different trust rules. Do not conflate them.
-
-## Two products (separate projects, separate databases)
+## The product
 
 **Team CRM** (public, multi-user, ships to QCS)
-Deliberately simple. A task tracker (who's doing what), a shared context database (who we're in contact with — short-lived profiles, not deep personas), and a shared calendar tied to tasks. Optional AI is bring-your-own-key convenience only (e.g. natural-language task entry); no key = fill fields manually. Runs on Vercel + Supabase with NO dependency on the president's local machine. Everyone enters objective facts here directly.
-
-**Personal tool** (private, single-user — the president only)
-A standalone "second brain". The president dumps subjective raw material here: meeting transcripts, email chains, notes. A locally-hosted AI (Ollama, free) builds Personas from that material for meeting prep. Separate database with credentials held only by the president. Does NOT reach into the team DB — keyed by the president's own labels. The president is the only bridge between the two, done by hand.
-
-## Why two databases (not RLS in one)
-Collaborators (QCS exec, friends) will have the repo and DB credentials, so they connect as privileged roles and bypass RLS entirely. RLS only protects against application users, not against people holding credentials. For this threat model (trusted collaborators who *could* look) only a physically separate database with president-only credentials actually isolates the private notes. See [[0002-two-databases]].
-
-## No automated sync between the two
-The president types objective facts into the public DB (as a normal team member) and dumps subjective material into the private DB separately. They are linked only by the president's judgment, not by machinery. The private tool is standalone for v1 — no cross-DB foreign keys, no sync cron, no reaching into public. A soft link is a known future option, deferred until the absence is actually felt.
+Deliberately simple. A task tracker (who's doing what), a shared context database (who we're in contact with — short-lived profiles, not deep dossiers), and a shared calendar tied to tasks. Optional AI is bring-your-own-key convenience only (e.g. natural-language task entry); no key = fill fields manually. Runs on Vercel + Supabase. Everyone enters objective facts here directly.
 
 ## AI behaviour
 
 **Suggestion**
-An AI-emitted proposal to change structured data (e.g. "lower Aisha to cold", "add an event"), derived from notes/journals/transcripts. Default behaviour is propose-and-confirm: nothing mutates until a human accepts. Accepted suggestions leave an audit trail linking the change to the source note and the approving member.
-
-**Trust toggle**
-A per-user setting to auto-apply AI suggestions. Operates ONLY on that user's personal layer. Never auto-applies to the shared layer. (Open question: whether it may ever cover shared temperature — current answer: no.)
-
-**Persona**
-An AI-assembled profile of an external contact, built from one member's accumulated notes/transcripts/emails about that person: what they care about, pain points, what they want from the partnership. Used for meeting prep. Lives on the personal layer.
+An AI-emitted proposal to change structured data (e.g. "set this partnership to warm", "add an event"). Default behaviour is propose-and-confirm: nothing mutates until a human accepts. AI in the Team CRM is bring-your-own-key convenience only (e.g. natural-language task entry) — no key means everything is entered by hand.
 
 ## Deduplication & merge (Team CRM)
 
