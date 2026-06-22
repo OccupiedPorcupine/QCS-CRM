@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QCS Team CRM
 
-## Getting Started
+A team CRM for the Quantum Computing Society — a public, multi-user tool to track
+partner organizations, contacts, collaborations, and (later) team availability and
+tasks. Built to ship a usable product fast on a solid data model before adding AI.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router) · TypeScript · Tailwind CSS
+- **Supabase** (Postgres + Auth + Row Level Security)
+- **Vercel** for deployment
+
+> Next.js 16 renames Middleware to **Proxy** (`src/proxy.ts`). Same functionality.
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in your Supabase keys
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 — you'll be redirected to `/login`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Supabase setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a project at [supabase.com](https://supabase.com).
+2. Run the SQL in `supabase/migrations/` in order (SQL Editor, or the Supabase CLI).
+3. Put the project URL and `anon` key into `.env.local` (see `.env.example`).
 
-## Learn More
+## Security
 
-To learn more about Next.js, take a look at the following resources:
+- Secrets live in `.env.local` (gitignored) and Vercel's env settings — **never** in git.
+- The `anon` key is browser-safe **only because RLS guards every table**
+  (`supabase/migrations/0003_rls_policies.sql`).
+- The `service_role` key is server-only and must never be committed or exposed.
+- **Before every commit, run `git status` and confirm `.env.local` is not listed.**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/
+    (auth)/login/        # login / sign-up (outside the auth guard)
+    (dashboard)/         # protected app shell + pages
+    auth/callback/       # email/OAuth code exchange
+    auth/signout/        # POST sign-out
+  lib/supabase/          # browser + server clients, proxy session refresh
+  proxy.ts               # session refresh + route guard (Next 16 Proxy)
+supabase/migrations/     # committed SQL schema (no data, no keys)
+```
 
-## Deploy on Vercel
+## Roadmap
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Phase 0 — Foundation** ✅ auth, schema, RLS, protected dashboard shell.
+- **Phase 1 — Context DB** — CRUD + temperature pipeline board + union-merge.
+- **Phase 2 — Calendar & availability** — semester skeleton, patterns, solver.
+- **Phase 3 — Tasks + optional AI** — workload view, opt-in tasks, BYO-key NL entry.
