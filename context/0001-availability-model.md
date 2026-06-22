@@ -3,7 +3,7 @@ status: accepted
 tags:
   - qcs-crm
   - adr
-title: ADR 0003 — Availability via semester skeleton + pattern templates
+title: ADR 0001 — Availability via semester skeleton + pattern templates
 type: adr
 ---
 > [!info] Status: Accepted

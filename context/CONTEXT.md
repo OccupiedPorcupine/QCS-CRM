@@ -7,7 +7,7 @@ type: glossary
 ---
 A shared language for the QCS partnership CRM. This file is a glossary only — no implementation details, no specs. When a term here conflicts with how someone is speaking, the glossary wins until we deliberately change it.
 
-Part of the [[BUILD-PLAN|QCS CRM build plan]]. See also [[0003-availability-model]].
+Part of the [[BUILD-PLAN|QCS CRM build plan]]. See also [[0001-availability-model]].
 
 ## Core terms
 
