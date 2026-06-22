@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Secret safeguard for a PUBLIC repo. Blocks the commit if a staged change
+# looks like a secret. Enable once per clone:  git config core.hooksPath .githooks
+set -euo pipefail
+
+fail() { echo "✖ pre-commit blocked: $1" >&2; echo "  (bypass only if you are certain: git commit --no-verify)" >&2; exit 1; }
+
+# Files staged for this commit (added/copied/modified), names only.
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+
+# 1) No .env files except the placeholder .env.example.
+while IFS= read -r f; do
+  case "$f" in
+    .env.example) : ;;
+    .env|.env.*|*/.env|*/.env.*) fail "staged env file '$f' — secrets belong in .env.local (gitignored), not git." ;;
+  esac
+done <<< "$staged"
+
+# 2) Scan staged content (not whole files) for secret-shaped strings.
+# Patterns: JWT (supabase anon/service_role keys), service-role assignment with a
+# value, and postgres URLs carrying an inline password.
+patterns='(eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})|(SUPABASE_SERVICE_ROLE_KEY\s*=\s*["'\'']?[A-Za-z0-9._-]{20,})|(postgres(ql)?:\/\/[^:@/]+:[^@/]+@)'
+
+while IFS= read -r f; do
+  [ "$f" = ".env.example" ] && continue
+  # Added lines only, strip the leading '+'.
+  added=$(git diff --cached -U0 -- "$f" | grep -E '^\+' | grep -Ev '^\+\+\+' | sed 's/^+//' || true)
+  if printf '%s' "$added" | grep -EqI "$patterns"; then
+    fail "secret-shaped string in staged changes to '$f'."
+  fi
+done <<< "$staged"
+
+exit 0

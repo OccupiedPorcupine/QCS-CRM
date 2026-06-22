@@ -10,13 +10,15 @@ tasks. Built to ship a usable product fast on a solid data model before adding A
 - **Supabase** (Postgres + Auth + Row Level Security)
 - **Vercel** for deployment
 
-> Next.js 16 renames Middleware to **Proxy** (`src/proxy.ts`). Same functionality.
+> Next.js 16 renames Middleware to **Proxy** (`src/proxy.ts`). This and other
+> Next 16 gotchas are written up in [`docs/NEXTJS-16-NOTES.md`](docs/NEXTJS-16-NOTES.md).
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in your Supabase keys
+git config core.hooksPath .githooks   # enable the secret-blocking pre-commit hook
+cp .env.example .env.local            # fill in your Supabase keys
 npm run dev
 ```
 
@@ -30,11 +32,18 @@ Open http://localhost:3000 — you'll be redirected to `/login`.
 
 ## Security
 
-- Secrets live in `.env.local` (gitignored) and Vercel's env settings — **never** in git.
+This is a **public** repo, so the no-secrets discipline is enforced, not just trusted:
+
+- `.env*` is gitignored (except `.env.example`).
+- A committed pre-commit hook (`.githooks/pre-commit`) blocks any staged `.env` file or
+  secret-shaped string (JWTs, `service_role` keys, Postgres URLs with inline passwords).
+  Enable it once per clone: `git config core.hooksPath .githooks`.
 - The `anon` key is browser-safe **only because RLS guards every table**
   (`supabase/migrations/0003_rls_policies.sql`).
-- The `service_role` key is server-only and must never be committed or exposed.
-- **Before every commit, run `git status` and confirm `.env.local` is not listed.**
+- The `service_role` key and the database password are server-only and must never be
+  committed or exposed.
+- Habit still matters: run `git status` before each commit. A key pushed to a public repo
+  is exposed instantly and must be rotated.
 
 ## Project layout
 
