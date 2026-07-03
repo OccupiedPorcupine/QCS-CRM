@@ -197,6 +197,11 @@ function MemberCard({
               {member.role_title}
             </p>
           )}
+          {member.notes && (
+            <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+              {member.notes}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs text-black/60 dark:bg-white/10 dark:text-white/60">

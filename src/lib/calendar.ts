@@ -58,6 +58,60 @@ export function monthGridRange(year: number, month: number): {
   return { from, to };
 }
 
+// --- Continuous-scroll view -------------------------------------------------
+
+export interface MonthBlock {
+  year: number;
+  month: number;
+  /** Stable id for scroll targeting, e.g. "2026-07". */
+  id: string;
+  label: string;
+  /** Monday-first cells; leading nulls pad the first week, no trailing pad. */
+  cells: (MonthCell | null)[];
+}
+
+const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  year: "numeric",
+});
+
+export function monthId(year: number, month: number): string {
+  return `${year}-${String(month + 1).padStart(2, "0")}`;
+}
+
+/**
+ * One month for the continuously scrolling calendar. Unlike monthGrid it
+ * carries no neighbour-month days, so stacked months never repeat a date.
+ */
+export function monthBlock(year: number, month: number): MonthBlock {
+  const first = new Date(year, month, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+
+  const cells: (MonthCell | null)[] = Array.from({ length: lead }, () => null);
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    cells.push({
+      date,
+      key: dayKey(date),
+      inMonth: true,
+      isToday: sameDay(date, today),
+    });
+  }
+  return { year, month, id: monthId(year, month), label: MONTH_LABEL.format(first), cells };
+}
+
+/** Normalised year/month arithmetic ({2026, 11} + 2 → {2027, 1}). */
+export function addMonths(
+  year: number,
+  month: number,
+  delta: number,
+): { year: number; month: number } {
+  const date = new Date(year, month + delta, 1);
+  return { year: date.getFullYear(), month: date.getMonth() };
+}
+
 /** "14:00" formatting for event chips; empty for all-day events. */
 export function timeLabel(iso: string): string {
   const date = new Date(iso);
