@@ -13,6 +13,18 @@ export default function LoginForm() {
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // Supabase surfaces network-level failures (server unreachable, DNS) as a
+  // bare "Failed to fetch" — translate that into something actionable.
+  function friendlyError(message: string): string {
+    if (/failed to fetch|networkerror|load failed/i.test(message)) {
+      return (
+        "Can't reach the auth server. Check your connection, and that the " +
+        "Supabase project in .env.local exists and is running."
+      );
+    }
+    return message;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
@@ -23,12 +35,18 @@ export default function LoginForm() {
         email,
         password,
       });
-      if (error) setMessage(error.message);
+      if (error) setMessage(friendlyError(error.message));
       else router.push("/dashboard");
     } else {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) setMessage(error.message);
-      else setMessage("Check your email to confirm your account.");
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        setMessage(friendlyError(error.message));
+      } else if (data.session) {
+        // Email confirmation disabled (e.g. local dev): signed in already.
+        router.push("/dashboard");
+      } else {
+        setMessage("Check your email to confirm your account.");
+      }
     }
     setLoading(false);
   }
@@ -48,6 +66,7 @@ export default function LoginForm() {
           type="email"
           required
           placeholder="Email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full rounded-md border border-black/15 px-3 py-2 text-sm dark:border-white/20 dark:bg-transparent"
@@ -56,6 +75,9 @@ export default function LoginForm() {
           type="password"
           required
           placeholder="Password"
+          autoComplete={
+            mode === "sign-in" ? "current-password" : "new-password"
+          }
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="w-full rounded-md border border-black/15 px-3 py-2 text-sm dark:border-white/20 dark:bg-transparent"

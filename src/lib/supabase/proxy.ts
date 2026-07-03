@@ -35,7 +35,11 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const isPublic =
-    pathname.startsWith("/login") || pathname.startsWith("/auth");
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/auth") ||
+    // Google fetches the ICS feed without cookies; the route authenticates
+    // itself via the per-user feed token.
+    pathname === "/api/calendar/ics";
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
