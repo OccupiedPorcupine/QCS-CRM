@@ -24,11 +24,35 @@ npm run dev
 
 Open http://localhost:3000 — you'll be redirected to `/login`.
 
-### Supabase setup
+### Supabase setup — local (recommended for dev)
+
+With Docker running:
+
+```bash
+npx supabase start   # starts a local stack and applies supabase/migrations/
+```
+
+Put the printed `API URL` and `anon` key into `.env.local` as
+`NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and the
+`service_role` key as `SUPABASE_SERVICE_ROLE_KEY`. Sign-ups auto-confirm
+locally (no email round-trip).
+
+### Supabase setup — hosted (production)
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Run the SQL in `supabase/migrations/` in order (SQL Editor, or the Supabase CLI).
 3. Put the project URL and `anon` key into `.env.local` (see `.env.example`).
+
+### Google Calendar sync
+
+Both directions work over ICS, no OAuth app needed — see the "Google
+Calendar sync" panel under the calendar:
+
+- **Import:** paste your Google Calendar *secret address in iCal format*
+  (Google Calendar → Settings → Integrate calendar), then "Sync now".
+  Re-syncs update rather than duplicate; recurring events are skipped (v1).
+- **Subscribe:** add the tokened feed URL in Google Calendar via
+  *Other calendars → From URL* (requires a deployed URL Google can reach).
 
 ## Security
 
@@ -63,5 +87,7 @@ supabase/migrations/     # committed SQL schema (no data, no keys)
 
 - **Phase 0 — Foundation** ✅ auth, schema, RLS, protected dashboard shell.
 - **Phase 1 — Context DB** — CRUD + temperature pipeline board + union-merge.
-- **Phase 2 — Calendar & availability** — semester skeleton, patterns, solver.
-- **Phase 3 — Tasks + optional AI** — workload view, opt-in tasks, BYO-key NL entry.
+- **Phase 2 — Calendar & availability** — ✅ shared planning calendar +
+  Google Calendar sync (ICS). Still open: semester skeleton, patterns, solver.
+- **Phase 3 — Tasks + optional AI** — ✅ team members + per-person task lists.
+  Still open: workload view, BYO-key NL entry.
